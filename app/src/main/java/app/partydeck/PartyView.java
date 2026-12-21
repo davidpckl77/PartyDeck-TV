@@ -16,6 +16,9 @@ final class PartyView extends PlaybackBoard {
     static final int INVITE_SIZE=286;
     private final TextView party,room,song,artist,count,prompt,help,empty;
     private final ImageView invite;
+    private final View enlarge;
+
+    void focusInvite() { enlarge.requestFocus(); }
     private final View[] rows = new View[3];
     private final TextView[] titles = new TextView[3], artists = new TextView[3],
             durations = new TextView[3], tags = new TextView[3];
@@ -79,7 +82,7 @@ final class PartyView extends PlaybackBoard {
         help.setGravity(Gravity.CENTER);
         glyph("zoom",963,591,22,MINT);
         zoom=text("Enlarge QR",995,581,195,42,18,MINT,true);
-        View enlarge=target("Enlarge guest QR code",854,121,364,548,26,host::enlarge);
+        enlarge=target("Enlarge guest QR code",854,121,364,548,26,host::enlarge);
         row(prev,toggle,next,library,enlarge);
         column(settings,enlarge);
         column(library,view);

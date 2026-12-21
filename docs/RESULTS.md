@@ -1,8 +1,28 @@
-# PartyDeck 1.8.1-dev test results
+# PartyDeck 1.9.0 test results
+
+## Automatic layout during playback
+
+The [1.9.0-dev release](https://github.com/davidpckl77/PartyDeck-TV/releases/tag/v1.9.0-dev) was installed over 1.8.1-dev on an Android 14 TV stick at 1080p. The saved TV login still worked. The same device played music over built-in Sendspin and displayed the music board and a compatible score overlay.
+
+| Check | Observation |
+| --- | --- |
+| Waiting for a match | PartyDeck stayed full screen with the overlay service running. |
+| Score appeared | The board changed to compact without reopening the app. Both queue pages, the enlarged QR and the remote controls fit between the score graphics. |
+| Score cleared | The full music board returned without a remote press. Focus stayed on the QR button. |
+| Guest access | The compact board, enlarged invitation and restored board all produced readable QR codes. |
+| Playback | All 111 samples had an active 48 kHz audio stream and screen hold. Android reported no buffer underruns. The test included a track change. |
+
+This was one live run of about four minutes. The samples cannot establish audible quality or exact transition latency. Results vary with the TV and network.
+
+On a separate 1080p Android 15 emulator, the queue stayed on page two through a layout change. The enlarged QR stayed open across both changes, and all 13 screenshots decoded to the same test invitation. The board recovered after the overlay process ended. Standalone checks with no companion app also passed with an 814-song queue, both fixed layouts and three decoded guest codes.
+
+## Earlier 1.8.1-dev results
+
+The measurements below compare versions 1.8.0 and 1.8.1. They predate Automatic mode.
 
 **The queue stayed awake on all eight visits in 1.8.1.** Version 1.8.0 released the screen hold on all eight. Both builds held the display awake on the main board and enlarged guest invitation.
 
-## Physical TV test
+### Physical TV test
 
 20 December 2026 · onn. Full HD Streaming Device · Android 14 · 1920 × 1080 · built-in Sendspin at 48 kHz
 
@@ -24,7 +44,7 @@ First-frame figures are medians across visits, measured from Android’s intende
 
 The new build drew 45% fewer frames and recorded 64% fewer late frames. The number of actions with at least one late frame fell from 32 to 17. First visits and changes of artwork can still be slower. The new build played through a track transition during the comparison, so the music and artwork were not identical across runs.
 
-## Playback and guest checks
+### Playback and guest checks
 
 On 1.8.1 the full-screen queue stayed open for 630 seconds without remote input, past Android’s configured 600-second screen timeout. All 132 checks found the window awake and the app’s audio track active. The queue drew four frames, all on time, across two song changes. The invitation still decoded afterward. Across both builds and the guest test, all 187 sampled audio observations showed an active track with zero reported underruns.
 
@@ -32,7 +52,7 @@ Five separate Music Assistant guest sessions joined through the live invitation 
 
 This checks Android’s audio activity and queue state. It does not measure room acoustics, HDMI latency, or a real phone browser retaining a tab. HDMI standby and external device timers can still switch off the TV.
 
-## Simulated server and emulator checks
+### Simulated server and emulator checks
 
 - Android 15 at 1080p and Android TV 7.1 at 720p, both layouts, 814 tracks. Checked rapid navigation, delayed responses, a changed current track, live badges, QR replacement and guest access revocation. All 12 generated QR screenshots decoded. A contrast check caught a lingering popup in an earlier build and passed after the status moved into the refresh control.
 - An in-place upgrade retained the simulated TV token, playlist and paused Social mode. A new boost was saved. The guest recovery test interrupted a verification read after one successful write and checked for duplicate insertion and incorrect priority.

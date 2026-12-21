@@ -2,6 +2,10 @@
 
 Run these commands from the repository root after [building the app](../INSTALL.md#1-build-a-signed-apk-on-windows). Use a disposable emulator for each emulator command. Put the Android SDK platform-tools and the JDK 17 bin directory on PATH. Change `emulator-5554` to your emulator serial. The harness verifies that the target is an emulator and refuses an existing PartyDeck install.
 
+## Display modes
+
+On a clean installation, check that **Settings → Display** has **Automatic** selected and the music board fills the screen. Choose a fixed layout and reopen the app to check the preference. Switch back to **Automatic** and verify that the current song, player and queue are unchanged.
+
 ## Queue and QR navigation
 
 Run `python -B tests/emulator.py emulator-5554 --navigation` on a disposable landscape emulator. Both layouts use 814 simulated tracks. The test checks the Android screen hold on the board, queue and QR and its release in Settings. It delays an obsolete page response, edits guest flags without changing track IDs and reopens the queue during a track change while the new rows are still loading. It checks the boost guidance, decodes the original and replacement invites including an escaped query and fragment, and checks the playback write log.

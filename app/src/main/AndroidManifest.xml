@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="app.partydeck" android:versionCode="15" android:versionName="1.8.1-dev">
+    package="app.partydeck" android:versionCode="16" android:versionName="1.9.0-dev">
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
@@ -11,6 +11,9 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
     <uses-feature android:name="android.software.leanback" android:required="true"/>
     <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <queries>
+        <provider android:authorities="com.finalrack.tv.practice.partydeck;com.finalrack.tv.partydeck"/>
+    </queries>
     <application android:label="PartyDeck" android:banner="@drawable/banner"
         android:icon="@drawable/icon" android:allowBackup="false"
         android:usesCleartextTraffic="true" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">

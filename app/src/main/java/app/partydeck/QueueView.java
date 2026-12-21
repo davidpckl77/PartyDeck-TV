@@ -29,6 +29,7 @@ final class QueueView extends Board {
     private int offset,version;
     private long loadedAt;
     private boolean selectPager;
+    private int restoreFocus;
 
     QueueView(MainActivity host,float scale,boolean rack,ExecutorService reader,Handler ui) {
         super(host,scale);
@@ -67,6 +68,23 @@ final class QueueView extends Board {
         load(api,data,currentPage(data),true);
     }
 
+    static final class Position {
+        final int offset,focus;
+        Position(int offset,int focus) { this.offset=offset; this.focus=focus; }
+    }
+
+    Position position(MusicApi.Snapshot data) {
+        if(shown==null || !shown.player.equals(data.player) || !shown.queueId.equals(data.queueId)
+                || offset>=data.count) return null;
+        return new Position(offset,back.hasFocus()?1:prev.hasFocus()?2:next.hasFocus()?3:0);
+    }
+
+    void restore(MusicApi api,MusicApi.Snapshot data,Position saved) {
+        if(saved==null) { open(api,data); return; }
+        load(api,data,saved.offset,true);
+        restoreFocus=saved.focus;
+    }
+
     void refresh(MusicApi api,MusicApi.Snapshot data) {
         boolean switched=connection!=api || !data.player.equals(shown.player) || !data.queueId.equals(shown.queueId);
         // Follow playback if we were viewing the playing page. Never pull a
@@ -80,6 +98,7 @@ final class QueueView extends Board {
     }
 
     void cancel() {
+        restoreFocus=0;
         version++;
         if(read!=null) read.cancel(true);
         read=null;
@@ -155,6 +174,11 @@ final class QueueView extends Board {
             else rows[i].bind(entry,offset+i);
         }
         pagers(offset>0,size>PAGE_SIZE);
+        if(restoreFocus!=0) {
+            View target=restoreFocus==1?back:restoreFocus==2?prev:next;
+            if(target.getVisibility()==VISIBLE) target.requestFocus();
+            restoreFocus=0;
+        }
         selectPager=false;
     }
 

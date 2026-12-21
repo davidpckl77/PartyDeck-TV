@@ -2,13 +2,17 @@
 
 **Turn an Android TV or Google TV into the party jukebox for Music Assistant.** Guests scan a QR code and request songs from their phones. The TV shows what's playing, the next songs and which songs guests boosted. The host uses the TV remote.
 
-[Download 1.8.1-dev](https://github.com/davidpckl77/PartyDeck-TV/releases/tag/v1.8.1-dev) · [Start with Home Assistant OS](docs/HAOS.md) · [Install and update](INSTALL.md) · [Host a party](docs/HOST.md) · [Tests](docs/TESTING.md)
+[Download 1.9.0-dev](https://github.com/davidpckl77/PartyDeck-TV/releases/tag/v1.9.0-dev) · [Start with Home Assistant OS](docs/HAOS.md) · [Install and update](INSTALL.md) · [Host a party](docs/HOST.md) · [Tests](docs/TESTING.md)
 
 ![PartyDeck showing a demo song, TV playback controls, guest requests and an invitation QR](docs/party-board.png)
 
 *Android TV emulator with simulated music data. The QR points to a reserved test address.*
 
-PartyDeck opens full screen by default and works independently.
+## What’s new in PartyDeck 1.9.0
+
+PartyDeck fills the TV when used on its own. The new **Automatic** display setting makes room for a compatible score overlay while a match is visible. When the score clears, the music board fills the screen again. You can keep browsing the same queue page or leave the guest QR enlarged through the change.
+
+Prefer a fixed layout? Choose **Settings → Display → Full screen**. This choice applies to one TV and leaves your music player and queue alone. [See the live test results](docs/RESULTS.md).
 
 ## Choose how the music plays
 
@@ -18,7 +22,7 @@ PartyDeck opens full screen by default and works independently.
 | **Existing speaker or receiver** | Choose the speaker or group already in Music Assistant. Leave **TV audio** off. | The TV shows the board and controls the selected player. |
 | **Existing Cast setup** | Keep the Cast receiver selected. | Use a separate display for the board if casting replaces the TV screen. |
 
-**1.8.1-dev · Android TV preview**
+**1.9.0-dev · Android TV preview**
 
 Install the signed APK on Android TV or Google TV. Home Assistant OS can host the Music Assistant server. If that server is already running, no extra Home Assistant app is needed. The optional Sendspin player is experimental and built in.
 

@@ -1,19 +1,19 @@
 # Install PartyDeck on Android TV or Google TV
 
-**1.8.1-dev · version code 15 · package `app.partydeck`**
+**1.9.0-dev · version code 16 · package `app.partydeck`**
 
 PartyDeck runs on your TV. For a new server, follow the [Home Assistant OS setup](docs/HAOS.md). If Music Assistant is already running, you only need the Party plugin and the TV app.
 
 ## Use the signed download
 
-Download [PartyDeck-1.8.1-dev.apk](https://github.com/davidpckl77/PartyDeck-TV/releases/download/v1.8.1-dev/PartyDeck-1.8.1-dev.apk) from the [versioned release](https://github.com/davidpckl77/PartyDeck-TV/releases/tag/v1.8.1-dev). Check the SHA-256 below before opening it. To install from a USB drive, open the file in a trusted TV file manager and follow Android's prompts. If needed, allow installation for that file manager only and turn the permission back off afterward. Open PartyDeck and [connect Music Assistant](#4-connect-music-assistant).
+Download [PartyDeck-1.9.0-dev.apk](https://github.com/davidpckl77/PartyDeck-TV/releases/download/v1.9.0-dev/PartyDeck-1.9.0-dev.apk) from the [versioned release](https://github.com/davidpckl77/PartyDeck-TV/releases/tag/v1.9.0-dev). Check the SHA-256 below before opening it. To install from a USB drive, open the file in a trusted TV file manager and follow Android's prompts. If needed, allow installation for that file manager only and turn the permission back off afterward. Open PartyDeck and [connect Music Assistant](#4-connect-music-assistant).
 
 For an ADB install, download and extract [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools). In PowerShell, start in the folder containing the APK. Keep the same window open and go to [pairing](#2-pair-and-identify-the-correct-tv).
 
 ```powershell
 $adb = Join-Path (Read-Host 'Extracted platform-tools directory') 'adb.exe'
-$apk = (Resolve-Path '.\PartyDeck-1.8.1-dev.apk').Path
-$expected = 'AD65B488C26309C81CE8AA929B5409C26F52C8EEB6A36F03B975035F447F2EFD'
+$apk = (Resolve-Path '.\PartyDeck-1.9.0-dev.apk').Path
+$expected = '35405688E49B075711E2B2102B32B4E09D253FA8E03A96E69144817E65AC5CE2'
 if ((Get-FileHash -Algorithm SHA256 -LiteralPath $apk).Hash -ne $expected) { throw 'Unexpected APK. Stop here.' }
 & $adb version
 ```
@@ -127,7 +127,7 @@ Expect **Success** and the version above. Open PartyDeck from the TV's Apps scre
 
 ### Local playback requirements
 
-PartyDeck 1.8.1-dev targets [Music Assistant 2.11.1 with aiosendspin 14.0.0](https://github.com/music-assistant/server/blob/2.11.1/music_assistant/providers/sendspin/manifest.json). It receives stereo 48 kHz, 16-bit PCM over `ws://<same-LAN-host>:8927/sendspin`. The TV must reach the Music Assistant host directly on TCP 8927, even if sign-in uses HTTPS or a custom port. No Music Assistant password or token travels over Sendspin.
+PartyDeck 1.9.0-dev targets [Music Assistant 2.11.1 with aiosendspin 14.0.0](https://github.com/music-assistant/server/blob/2.11.1/music_assistant/providers/sendspin/manifest.json). It receives stereo 48 kHz, 16-bit PCM over `ws://<same-LAN-host>:8927/sendspin`. The TV must reach the Music Assistant host directly on TCP 8927, even if sign-in uses HTTPS or a custom port. No Music Assistant password or token travels over Sendspin.
 
 This [Sendspin compatibility mode](https://www.music-assistant.io/player-support/sendspin/) is unencrypted. Use it only on a trusted LAN where the server already accepts legacy clients. Keep the ports private. If your network requires encrypted pairing, the server uses a different Sendspin host or port, or only an external proxy is reachable, use controller-only mode with a compatible player. Keep server security settings intact.
 

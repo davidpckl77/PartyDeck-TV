@@ -27,7 +27,17 @@ On Android 6+ with secure storage, sign in with a dedicated, limited Music Assis
 
 PartyDeck requests a token for that same user and checks the account and server-reported expiry. It saves the token encrypted on the TV and reads it back before ending the old session. Settings shows the expiry date in UTC. The token does not renew automatically. Sign in again when it expires. **Sign out** clears the saved token and asks Music Assistant to revoke it. If the TV goes offline or is lost, revoke the entry named **PartyDeck TV** followed by its short identifier in the account's security settings. A token pasted manually remains under your control.
 
-### Remote controls
+### TV layout
+
+**Automatic** is the default for new installations and for TVs that previously used the full screen. A TV that had a fixed compact layout keeps that selection after an upgrade. To change it, open **Settings → Display** on that TV. In compact view, press Up while the guest QR is selected to reach the same menu.
+
+- **Automatic** uses the full screen unless a compatible local score overlay reports a visible match. It can check again if the overlay closes unexpectedly.
+- **Full screen** keeps the full music board visible.
+- The fixed compact option keeps the music board in the middle of the TV until you change the setting.
+
+Switching layouts leaves playback alone. The queue keeps the page you’re reading when it’s still available. An enlarged invitation stays open. If a layout change happens in a menu, PartyDeck applies it when you return to the board.
+
+## Remote controls
 
 | Action | How to use it |
 | --- | --- |

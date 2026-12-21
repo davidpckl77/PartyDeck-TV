@@ -39,6 +39,9 @@ public final class MainActivity extends Activity {
         ARCHIVE, MIX, MIX_CONFIRM, PILOT, HISTORY, PILOT_CONFIRM, MEMORY, RECAP, MEMORY_CONFIRM, FRESH,
         TV_AUDIO, AUDIO_LIMIT, DISPLAY }
     private boolean rackMode, displayFromSettings;
+    private int displayChoice;
+    private OverlayWatch overlayWatch;
+    private boolean overlayVisible;
     private final SpinView spin = new SpinView(this);
     private Page page;
     private Board board;
@@ -121,7 +124,11 @@ public final class MainActivity extends Activity {
         stage.addView(new Backdrop(this));
         root.addView(stage,new FrameLayout.LayoutParams(Math.round(1280*scale),Math.round(720*scale),Gravity.CENTER));
         setContentView(root);
-        rackMode=getSharedPreferences("display",MODE_PRIVATE).getBoolean("finalRack",false);
+        android.content.SharedPreferences prefs=getSharedPreferences("display",MODE_PRIVATE);
+        displayChoice=prefs.getInt("mode",prefs.getBoolean("finalRack",false)
+                ?RackDisplay.COMPACT:RackDisplay.AUTO);
+        overlayWatch=new OverlayWatch(this,this::overlayChanged);
+        rackMode=compact();
         session = new Session(this);
         api = session.restore();
         if(api==null) login(false,session.address(),"");
@@ -131,6 +138,7 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         resumed=true;
+        if(displayChoice==RackDisplay.AUTO) overlayWatch.start();
         tick();
         if(page==Page.SERVERS && discovery==null) search();
         if(api!=null) {
@@ -141,6 +149,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onPause() {
         resumed=false;
+        overlayWatch.stop();
         if(queueView!=null) queueView.cancel();
         spin.pause();
         stopWatching();
@@ -157,6 +166,7 @@ public final class MainActivity extends Activity {
         if (connection != null) worker.execute(connection::stopWatching);
     }
     @Override protected void onDestroy() {
+        overlayWatch.close();
         worker.shutdownNow();
         covers.shutdownNow();
         qrWorker.shutdownNow();
@@ -204,6 +214,7 @@ public final class MainActivity extends Activity {
     }
 
     private void show(Page next) {
+        if(!partyPage(page) && next!=Page.DISPLAY) rackMode=compact();
         spin.pause();
         frames.removeFrameCallback(ticker);
         ui.removeCallbacks(warmPages);
@@ -639,12 +650,42 @@ public final class MainActivity extends Activity {
     void display() {
         displayFromSettings=page==Page.SETTINGS;
         show(Page.DISPLAY);
-        RackDisplay.choose(this,board,rackMode);
+        RackDisplay.choose(this,board,displayChoice);
     }
 
-    void setDisplay(boolean rack) {
-        rackMode=rack;
-        getSharedPreferences("display",MODE_PRIVATE).edit().putBoolean("finalRack",rack).apply();
+    private boolean compact() {
+        return displayChoice==RackDisplay.COMPACT || (displayChoice==RackDisplay.AUTO && overlayVisible);
+    }
+
+    private void overlayChanged(boolean active) {
+        overlayVisible=active;
+        if(!resumed || displayChoice!=RackDisplay.AUTO || rackMode==compact()) return;
+        // Menus and in-progress edits stay intact. Apply the new size on return.
+        if(!partyPage(page) || data==null) return;
+        QueueView.Position saved=page==Page.QUEUE?queueView.position(data):null;
+        boolean onInvite=board instanceof RackView && ((RackView)board).inviteFocused();
+        rackMode=compact();
+        if(queueView!=null) queueView.cancel();
+        queueView=null;
+        playbackBoard=null;
+        forgetInvite();
+        stage.removeViews(1,stage.getChildCount()-1);
+        show(page);
+        if(page==Page.PARTY) {
+            updateParty();
+            if(onInvite && !rackMode) ((PartyView)board).focusInvite();
+        } else if(page==Page.QUEUE) queueView.restore(api,data,saved);
+    }
+
+    void setDisplay(int mode) {
+        displayChoice=mode;
+        getSharedPreferences("display",MODE_PRIVATE).edit().putInt("mode",mode).remove("finalRack").apply();
+        if(mode==RackDisplay.AUTO) overlayWatch.start();
+        else {
+            overlayWatch.stop();
+            overlayVisible=false;
+        }
+        rackMode=compact();
         home();
     }
 

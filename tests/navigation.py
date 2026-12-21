@@ -72,8 +72,8 @@ def verify(server, keys, wait_for, restart, capture, *, shell, java="java"):
             keys(up, ok)
             assert wait_for("Display", "Back to party") == "Back to party"
             keys(up, *([right] * 5), ok)
-            assert wait_for("Full screen", "Final Rack") == "Full screen"
-            keys(right, ok)
+            assert wait_for("Automatic", "Full screen", "Final Rack") == "Automatic"
+            keys(right, right, ok)
             assert wait_for("Up next", "Scan to add") == invite
 
         settings = (left, down, right, ok) if rack else (up, ok)

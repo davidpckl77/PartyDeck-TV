@@ -87,7 +87,11 @@ def verify(server, keys, wait_for, shell, package, output, rounds=4):
             keys(up, ok)
             assert wait_for("Display", "Back to party") == "Back to party"
             keys(up, *([right] * 5), ok)
-            assert wait_for("Full screen", "Final Rack") == "Full screen"
+            # Benchmark a 1.8 APK as well as the new three-choice display menu.
+            selected = wait_for("Full screen", "Final Rack")
+            assert selected in ("Automatic", "Full screen"), selected
+            if selected == "Automatic":
+                keys(right)
             keys(right, ok)
             assert wait_for(*home, "Long Track 508") == invite
         focus = invite if rack else "Play"

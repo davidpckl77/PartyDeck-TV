@@ -22,7 +22,7 @@ Enable library writing only if you want to save requests or export playlists. It
 
 The controller requires Android TV 5 or newer. Built-in audio requires Android 6 or newer and a saved sign-in. A Chromecast with Google TV can install the APK. A Cast-only receiver needs a separate Android TV device to display PartyDeck.
 
-Download [PartyDeck-1.8.1-dev.apk](https://github.com/davidpckl77/PartyDeck-TV/releases/download/v1.8.1-dev/PartyDeck-1.8.1-dev.apk) from [the v1.8.1-dev release](https://github.com/davidpckl77/PartyDeck-TV/releases/tag/v1.8.1-dev). Verify its [SHA-256](../INSTALL.md#use-the-signed-download) before installing. If the TV supports installing from a USB drive, follow the [file manager instructions](../INSTALL.md#use-the-signed-download) and continue to step 4.
+Download [PartyDeck-1.9.0-dev.apk](https://github.com/davidpckl77/PartyDeck-TV/releases/download/v1.9.0-dev/PartyDeck-1.9.0-dev.apk) from [the v1.9.0-dev release](https://github.com/davidpckl77/PartyDeck-TV/releases/tag/v1.9.0-dev). Verify its [SHA-256](../INSTALL.md#use-the-signed-download) before installing. If the TV supports installing from a USB drive, follow the [file manager instructions](../INSTALL.md#use-the-signed-download) and continue to step 4.
 
 ### Install from a computer with ADB
 
@@ -39,7 +39,7 @@ Download [PartyDeck-1.8.1-dev.apk](https://github.com/davidpckl77/PartyDeck-TV/r
 
    ```sh
    adb -s TV_SERIAL shell getprop ro.product.model
-   adb -s TV_SERIAL install -r PartyDeck-1.8.1-dev.apk
+   adb -s TV_SERIAL install -r PartyDeck-1.9.0-dev.apk
    ```
 
 4. Look for **Success**, open PartyDeck from **Apps** and turn debugging off when finished.

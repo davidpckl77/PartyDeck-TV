@@ -83,8 +83,8 @@ def verify(server, keys, wait_for, restart, capture, *, adb, java="java"):
     keys(up, *([right] * 5))
     assert wait_for("Display") == "Display"
     keys(ok)
-    assert wait_for("Full screen", "Final Rack") == "Full screen"
-    keys(right, ok)
+    assert wait_for("Automatic", "Full screen", "Final Rack") == "Automatic"
+    keys(right, right, ok)
     small = screen("board", "Up next", *names[2:7], "Scan to add", focus=invite, absent=(names[7],))
     keys(ok)
     large = screen("enlarged", "Scan to add a song", "Back to party", focus="Back to party")

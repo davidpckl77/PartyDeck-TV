@@ -21,19 +21,22 @@ final class RackDisplay {
         b.add(new View(b.getContext()),X,Y,WIDTH,HEIGHT).setBackground(bg);
     }
 
-    static void choose(MainActivity host,Board b,boolean rack) {
+    static final int AUTO=0,FULL=1,COMPACT=2;
+
+    static void choose(MainActivity host,Board b,int selected) {
         b.glyph("mark",126,322,26,MINT);
         b.text("PartyDeck",163,314,277,42,23,WHITE,true);
-        b.title("Display",125,371,440,62,46);
-        b.copy("Full screen uses the whole TV. Final Rack leaves room for the scores above and the balls below.",
-                128,447,490,102,20,MUTED);
-        TextView full=b.button("Full screen",660,347,216,65,()->host.setDisplay(false));
-        TextView scores=b.button("Final Rack",893,347,248,65,()->host.setDisplay(true));
-        Board.row(full,scores);
-        Board.column(full,scores);
-        b.text("OK to apply    ·    Back to cancel",660,435,487,41,19,WHITE,false)
+        b.title("Display",125,363,350,62,46);
+        b.copy("Automatic fills the TV until Final Rack shows a score. The other choices stay fixed.",
+                128,432,360,122,20,MUTED);
+        TextView auto=b.button("Automatic",503,354,205,65,()->host.setDisplay(AUTO));
+        TextView full=b.button("Full screen",725,354,205,65,()->host.setDisplay(FULL));
+        TextView scores=b.button("Final Rack",947,354,205,65,()->host.setDisplay(COMPACT));
+        Board.row(auto,full,scores);
+        b.text("OK to apply    ·    Back to cancel",503,435,649,41,19,WHITE,false)
                 .setGravity(android.view.Gravity.CENTER);
-        b.center("This TV  ·  "+(rack?"Final Rack":"Full screen"),660,478,487,39,17,MUTED,false);
-        (rack?scores:full).requestFocus();
+        TextView choice=selected==COMPACT?scores:selected==FULL?full:auto;
+        b.center("This TV  ·  "+choice.getText(),503,478,649,39,17,MUTED,false);
+        choice.requestFocus();
     }
 }

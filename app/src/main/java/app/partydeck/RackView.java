@@ -20,6 +20,7 @@ final class RackView extends PlaybackBoard {
     private final int[] lengths={-2,-2,-2,-2};
     private final ImageView invite;
     private final View enlarge,queue;
+    boolean inviteFocused() { return enlarge.hasFocus(); }
     private final TextView shortcuts,queueHint;
     private final View[] controls;
     private Bitmap code;
