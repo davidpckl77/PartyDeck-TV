@@ -1,0 +1,14 @@
+{
+  "version": "1.8.1-dev",
+  "versionCode": 15,
+  "tag": "v1.8.1-dev",
+  "packageName": "app.partydeck",
+  "activity": "app.partydeck.MainActivity",
+  "category": "android.intent.category.LEANBACK_LAUNCHER",
+  "minSdk": 21,
+  "sendspinMinSdk": 23,
+  "apk": "PartyDeck-1.8.1-dev.apk",
+  "url": "https://github.com/davidpckl77/PartyDeck-TV/releases/download/v1.8.1-dev/PartyDeck-1.8.1-dev.apk",
+  "sha256": "ad65b488c26309c81ce8aa929b5409c26f52c8eeb6a36f03b975035f447f2efd",
+  "signerSha256": "9a778fa2debf591b67d696d75fa025c3b548b3207b303086dd6ac17377f6891c"
+}
