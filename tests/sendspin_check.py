@@ -1,4 +1,4 @@
-"""Silent, loopback-only checks for the opt-in PartyDeck TV audio service."""
+"""Loopback checks for opt-in TV audio. Only --sendspin-signal uses nonzero PCM."""
 import re
 import subprocess
 import time
@@ -65,7 +65,48 @@ def reference(adb, shell, keys, wait_for):
             adb("reverse", "--remove", "tcp:8927")
 
 
-def verify(server, adb, shell, keys, wait_for, start, capture, sdk, reboot, mapping, official=False):
+def upgrade_player(spin, adb, keys, wait_for, start, audio_menu, apk, uncapped_level):
+    unlimited = uncapped_level is not None
+    expected = uncapped_level if unlimited else 2
+    keys("DPAD_RIGHT", "DPAD_CENTER")
+    assert spin.wait_ready(16) and spin.volume == 2
+    wait_for("Connected", "TV audio is limited", "Volume limit")
+    if unlimited:
+        keys("DPAD_RIGHT", "DPAD_RIGHT", "DPAD_CENTER")
+        assert wait_for("Allow full player volume?") == "Keep 2% limit"
+        keys("DPAD_RIGHT", "DPAD_CENTER")
+        wait_for("Limit to 2%")
+    requested = uncapped_level if unlimited else 100
+    spin.set_volume(requested)
+    until(lambda: spin.volume == requested)
+    wait_for(f" {expected}%", "Connected")
+    if not unlimited:
+        spin.set_mute(True)
+        until(lambda: spin.muted is True)
+        wait_for("Muted")
+    old_count = spin.connections
+    assert b"Success" in adb("install", "-r", str(apk.resolve(strict=True)))
+    # Package replacement should restore the player even before opening the board.
+    until(lambda: spin.connections > old_count and spin.ready, 40)
+    assert (spin.volume, spin.muted) == (expected, not unlimited)
+    start()
+    wait_for("Midnight City", "Enlarge QR")
+    audio_menu()
+    wait_for(spin.client_names[0], "Connected", f" {expected}%" if unlimited else "Muted",
+             absent=("Volume limit", "Limit to 2%"))
+    spin.set_mute(False)
+    spin.set_volume(77)
+    until(lambda: spin.volume == 77 and spin.muted is False)
+    wait_for("77%", "Connected")
+    spin.disconnect()
+    assert spin.wait_ready(16) and spin.volume == 77 and spin.muted is False
+    assert len(set(spin.client_ids)) == 1 and not spin.errors
+    print("PASS saved login / package reconnect / previous effective level and mute / no residual cap",
+          flush=True)
+
+
+def verify(server, adb, shell, keys, wait_for, start, capture, sdk, reboot, mapping, official=False,
+           upgrade=None, uncapped_level=None, signal=False):
     spin = SpinFixture().start()
     endpoint = "tcp:8927"
     mapped = False
@@ -99,7 +140,11 @@ def verify(server, adb, shell, keys, wait_for, start, capture, sdk, reboot, mapp
         if sdk < 23:
             wait_for("A saved TV sign-in is required")
             return
-        wait_for("Player off")
+        if upgrade:
+            upgrade_player(spin, adb, keys, wait_for, start, audio_menu, upgrade, uncapped_level)
+            assert silent() and not server.fixture.playback.writes
+            return
+        wait_for("Player off", "Starts at 100%")
         if official:
             reference(adb, shell, keys, wait_for)
             assert not server.fixture.playback.writes
@@ -107,21 +152,27 @@ def verify(server, adb, shell, keys, wait_for, start, capture, sdk, reboot, mapp
         keys("DPAD_RIGHT", "DPAD_CENTER")
         if not spin.wait_ready(16):
             raise AssertionError((spin.connections, spin.errors, service()[:1200]))
-        assert spin.volume == 2 and spin.muted is False
+        assert spin.volume == 100 and spin.muted is False
         name = spin.client_names[0]
-        wait_for("Connected", "2%", "Turn off player", name)
+        wait_for("Connected", "100%", "Turn off player", name,
+                 absent=("Volume limit", "Limit to 2%"))
         capture("audio-on")
-        keys("DPAD_RIGHT", "DPAD_RIGHT", "DPAD_CENTER")
-        assert wait_for("Allow full player volume?") == "Keep 2% limit"
-        keys("DPAD_CENTER")
+        if signal:
+            from spin_signal import check_signal
+            check_signal(spin, shell, active, until)
+            assert not server.fixture.playback.writes
+            return
         spin.set_volume(80)
         until(lambda: spin.volume == 80)
-        wait_for("Connected", "2%", "TV audio is limited")
+        wait_for("Connected", "80%")
         spin.set_mute(True)
+        until(lambda: spin.muted is True)
         wait_for("Muted")
-        spin.set_volume(2)
+        spin.set_volume(100)
+        until(lambda: spin.volume == 100 and spin.muted is True)
         spin.set_mute(False)
-        until(lambda: spin.volume == 2 and not spin.muted)
+        until(lambda: spin.volume == 100 and spin.muted is False)
+        wait_for("Connected", "100%")
         keys("BACK", "BACK")
         wait_for("Midnight City", "Enlarge QR")
         spin.send_audio(60)
@@ -143,13 +194,20 @@ def verify(server, adb, shell, keys, wait_for, start, capture, sdk, reboot, mapp
         print("PASS active Sendspin track across queue, enlarged invite and Back", flush=True)
         assert "app.partydeck" in next(x for x in shell("dumpsys", "window").splitlines() if "mCurrentFocus=" in x)
         assert "isForeground=true" in service()
+        # A deliberate 2% setting must survive reconnection, even though this
+        # was the old default. The fixture forgets all levels on disconnect.
+        spin.set_volume(2)
+        until(lambda: spin.volume == 2)
+        spin.set_mute(True)
+        until(lambda: spin.volume == 2 and spin.muted is True)
         spin.disconnect()
         until(silent)
         assert spin.wait_ready(16), spin.errors
         assert silent(), "Reconnected with stale audio"
         assert spin.connections == 2 and len(set(spin.client_ids)) == 1
+        assert spin.volume == 2 and spin.muted is True
         assert not spin.errors, spin.errors
-        print("PASS audio behind board / volume limit / mute / lost socket / stable ID / no stale audio", flush=True)
+        print("PASS 100% default / remote volume / saved level and mute / stable ID / no stale audio", flush=True)
         if reboot:
             previous = shell("cat", "/proc/sys/kernel/random/boot_id")
             assert previous and shell("getprop", "ro.kernel.qemu") == "1"
@@ -176,6 +234,7 @@ def verify(server, adb, shell, keys, wait_for, start, capture, sdk, reboot, mapp
             bind()
             assert spin.wait_ready(50), spin.errors
             assert not active() and len(set(spin.client_ids)) == 1
+            assert spin.volume == 2 and spin.muted is True
             assert "app.partydeck" not in next(x for x in shell("dumpsys", "window").splitlines() if "mCurrentFocus=" in x)
             assert not server.fixture.playback.writes, "Receiver unexpectedly controlled the queue"
             print("PASS real emulator reboot / late network / same player / no autoplay or foreground takeover", flush=True)
@@ -186,6 +245,8 @@ def verify(server, adb, shell, keys, wait_for, start, capture, sdk, reboot, mapp
                 start()
                 wait_for("Midnight City", "Enlarge QR")
                 assert spin.ready and silent()
+        spin.set_mute(False)
+        until(lambda: spin.volume == 2 and spin.muted is False)
         spin.send_audio(24)
         try:
             until(active)
@@ -199,15 +260,19 @@ def verify(server, adb, shell, keys, wait_for, start, capture, sdk, reboot, mapp
             start()
             wait_for("Midnight City", "Enlarge QR")
         audio_menu()
-        wait_for(name, "Connected")
+        wait_for(name, "Connected", "2%")
+        spin.set_mute(True)
+        until(lambda: spin.muted is True)
+        wait_for("Muted")
         keys("DPAD_RIGHT", "DPAD_CENTER")
-        wait_for("Player off", "Enable player")
+        wait_for("Player off", "Enable player", "Starts muted")
         until(lambda: not spin.ready and "SpinService" not in service())
         assert not spin.errors and not server.fixture.playback.writes, spin.errors
         print("PASS subsequent audio / stream end / disable receiver / unchanged queue", flush=True)
         keys("DPAD_RIGHT", "DPAD_CENTER")
         assert spin.wait_ready(16)
-        wait_for(name, "Connected", "2%")
+        assert spin.volume == 2 and spin.muted is True
+        wait_for(name, "Connected", "Muted")
         assert len(set(spin.client_ids)) == 1
         keys("BACK")
         assert wait_for("Use 365-day token", "Sign out") == "Back to party"

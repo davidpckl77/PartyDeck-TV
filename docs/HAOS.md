@@ -22,7 +22,7 @@ Enable library writing only if you want to save requests or export playlists. It
 
 The controller requires Android TV 5 or newer. Built-in audio requires Android 6 or newer and a saved sign-in. A Chromecast with Google TV can install the APK. A Cast-only receiver needs a separate Android TV device to display PartyDeck.
 
-Download [PartyDeck-1.9.0-dev.apk](https://github.com/davidpckl77/PartyDeck-TV/releases/download/v1.9.0-dev/PartyDeck-1.9.0-dev.apk) from [the v1.9.0-dev release](https://github.com/davidpckl77/PartyDeck-TV/releases/tag/v1.9.0-dev). Verify its [SHA-256](../INSTALL.md#use-the-signed-download) before installing. If the TV supports installing from a USB drive, follow the [file manager instructions](../INSTALL.md#use-the-signed-download) and continue to step 4.
+Download [PartyDeck-1.9.1-dev.apk](https://github.com/davidpckl77/PartyDeck-TV/releases/download/v1.9.1-dev/PartyDeck-1.9.1-dev.apk) from [the v1.9.1-dev release](https://github.com/davidpckl77/PartyDeck-TV/releases/tag/v1.9.1-dev). Verify its [SHA-256](../INSTALL.md#use-the-signed-download) before installing. If the TV supports installing from a USB drive, follow the [file manager instructions](../INSTALL.md#use-the-signed-download) and continue to step 4.
 
 ### Install from a computer with ADB
 
@@ -39,7 +39,7 @@ Download [PartyDeck-1.9.0-dev.apk](https://github.com/davidpckl77/PartyDeck-TV/r
 
    ```sh
    adb -s TV_SERIAL shell getprop ro.product.model
-   adb -s TV_SERIAL install -r PartyDeck-1.9.0-dev.apk
+   adb -s TV_SERIAL install -r PartyDeck-1.9.1-dev.apk
    ```
 
 4. Look for **Success**, open PartyDeck from **Apps** and turn debugging off when finished.
@@ -63,7 +63,7 @@ TV audio uses [Sendspin](https://www.music-assistant.io/player-support/sendspin/
 
 1. In Music Assistant, open **Settings → Plugins → Party**. Set **Party Mode** to **Venue** and **Party Player** to the exact device from step 4. The web player picker is separate. Each player keeps its own queue.
 2. Enable **Guest Access via QR Code** and **Allow Add to Queue**. Choose whether to allow boosts and set limits and link duration. Save the [Party settings](https://www.music-assistant.io/plugins/party/).
-3. **Turn the physical TV or receiver down first.** PartyDeck’s initial 2% ceiling affects only its own audio signal. Check the room, play one song and verify that the timer advances. Open **View queue**, press **Back**, enlarge the QR and scan it from a phone. Check the party name before submitting a test request, which changes the real queue and may start playback. Pause when done.
+3. **Turn the physical TV or receiver down first.** New players in 1.9.1 start at 100%. Older installations can retain a low level after upgrading. Follow the [volume check](../INSTALL.md#5-verify-before-guests-arrive), play one song and listen at the intended speakers. Open **View queue**, press **Back**, enlarge the QR and scan it from a phone. Check the party name before submitting a test request, which changes the real queue and may start playback. Pause when done.
 
 Keep the guest link private. Music Assistant handles request status and wait times on the phone. [Keep the same browser tab open](HOST.md#if-guests-have-to-scan-again) so guests can return to the queue easily. To end guest access, turn off the QR access setting in the Party plugin.
 

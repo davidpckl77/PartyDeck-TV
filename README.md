@@ -2,17 +2,19 @@
 
 **Turn an Android TV or Google TV into the party jukebox for Music Assistant.** Guests scan a QR code and request songs from their phones. The TV shows what's playing, the next songs and which songs guests boosted. The host uses the TV remote.
 
-[Download 1.9.0-dev](https://github.com/davidpckl77/PartyDeck-TV/releases/tag/v1.9.0-dev) · [Start with Home Assistant OS](docs/HAOS.md) · [Install and update](INSTALL.md) · [Host a party](docs/HOST.md) · [Tests](docs/TESTING.md)
+[Download 1.9.1-dev](https://github.com/davidpckl77/PartyDeck-TV/releases/tag/v1.9.1-dev) · [Start with Home Assistant OS](docs/HAOS.md) · [Install and update](INSTALL.md) · [Host a party](docs/HOST.md) · [Tests](docs/TESTING.md)
 
 ![PartyDeck showing a demo song, TV playback controls, guest requests and an invitation QR](docs/party-board.png)
 
 *Android TV emulator with simulated music data. The QR points to a reserved test address.*
 
-## What’s new in PartyDeck 1.9.0
+## What’s new in PartyDeck 1.9.1
 
-PartyDeck fills the TV when used on its own. The new **Automatic** display setting makes room for a compatible score overlay while a match is visible. When the score clears, the music board fills the screen again. You can keep browsing the same queue page or leave the guest QR enlarged through the change.
+**Turn down the physical TV or receiver before pressing Play.** New Sendspin players start at 100% software volume. You can use the receiver remote for room volume or adjust the player in Music Assistant. The old 2% ceiling is gone.
 
-Prefer a fixed layout? Choose **Settings → Display → Full screen**. This choice applies to one TV and leaves your music player and queue alone. [See the live test results](docs/RESULTS.md).
+Upgrades preserve mute and the previous output level. A player that was capped at 2% stays at 2% until you change it in Music Assistant. If the player sounds too quiet, [check the selected player and its volume](INSTALL.md#5-verify-before-guests-arrive). Reconnecting or reopening the app keeps your settings.
+
+[See the audio test results](docs/RESULTS.md) · [Upgrade an existing TV](INSTALL.md)
 
 ## Choose how the music plays
 
@@ -22,7 +24,7 @@ Prefer a fixed layout? Choose **Settings → Display → Full screen**. This cho
 | **Existing speaker or receiver** | Choose the speaker or group already in Music Assistant. Leave **TV audio** off. | The TV shows the board and controls the selected player. |
 | **Existing Cast setup** | Keep the Cast receiver selected. | Use a separate display for the board if casting replaces the TV screen. |
 
-**1.9.0-dev · Android TV preview**
+**1.9.1-dev · Android TV preview**
 
 Install the signed APK on Android TV or Google TV. Home Assistant OS can host the Music Assistant server. If that server is already running, no extra Home Assistant app is needed. The optional Sendspin player is experimental and built in.
 
@@ -36,6 +38,8 @@ Install the signed APK on Android TV or Google TV. Home Assistant OS can host th
 
 ## During the party
 
+**Automatic display** fills the screen during normal playback and makes room for a compatible score overlay during a game. The board expands again when the score clears. Choose **Settings → Display → Full screen** to keep a fixed layout on that TV.
+
 - **Remote controls** — Play, pause, skip, browse the queue or enlarge the QR. Press Up from the playback controls for Settings.
 - **[Guest priority](docs/HOST.md#guest-request-protection)** — Boosts and requests go ahead of background music. Music already buffered can finish. Keep one PartyDeck board open for the player.
 - **[AutoPilot](docs/HOST.md#autopilot)** — Choose Social, Chill, Party or Surprise Me. Deep Search, listening history and skip learning help vary the mix across local music and YouTube Music. **Start fresh** leaves earlier background tracks on standby.
@@ -45,7 +49,9 @@ Install the signed APK on Android TV or Google TV. Home Assistant OS can host th
 
 Enabling TV audio registers a stable Sendspin player. It retries after a network outage or reboot. **Open PartyDeck to show the board before starting music.** Boot does not open the TV interface, issue Play or restore a queue. Some Android 15 devices can deny background audio focus until the app is opened. Force-stopping the app can also require a manual launch.
 
-The built-in player initially caps its own output at **2%**. Android and receiver volume remain independent. Raising the ceiling requires confirmation in **TV audio → Volume limit**. Turning the player off stops its audio service and automatic reconnect.
+**Turn down the TV or receiver before enabling audio.** New players start at **100%** in Music Assistant. At that setting PartyDeck passes the signal through at full level. Use the physical remote for room volume. Music Assistant can still lower or mute the player. PartyDeck remembers those choices across reconnects and upgrades. Turning the player off stops its service and automatic reconnect.
+
+**Using two TVs?** Both boards control the player selected in the Music Assistant Party plugin. Pressing Play on a second TV starts the selected party player. To hear music through a receiver, choose the player connected to that receiver and check its input. Keep automatic queue management on one TV.
 
 ## Compatibility and privacy
 

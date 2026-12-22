@@ -10,8 +10,7 @@ import java.util.UUID;
 final class SpinSettings {
     private static final String ENABLED = "spin.enabled";
     private static final String ID = "spin.id";
-    private static final String LIMIT = "spin.limit";
-    private static final String VOLUME = "spin.volume";
+    private static final String LEVEL = "spin.level";
     private static final String MUTED = "spin.muted";
     static volatile String status = "Waiting for service";
     static volatile boolean running;
@@ -38,19 +37,27 @@ final class SpinSettings {
     static String name(Context context) {
         return "PartyDeck TV " + id(context).substring(0, 6).toUpperCase(java.util.Locale.US);
     }
-    static int limit(Context context) { return prefs(context).getInt(LIMIT,2); }
-    static int volume(Context context) { return prefs(context).getInt(VOLUME,2); }
+    static synchronized int volume(Context context) {
+        SharedPreferences p = prefs(context);
+        if (p.contains(LEVEL)) return p.getInt(LEVEL, 0);
+        if (!p.getBoolean(ENABLED, false)) return 100;
+
+        // Through 1.9.0 the server's requested level could be much louder
+        // than the actual output. Carry the audible level forward once,
+        // even when the first launch after upgrade is a boot reconnect.
+        int requested = p.getInt("spin.volume", 2);
+        int previous = p.getInt("spin.limit", 2) == 100 ? 100 : 2;
+        int level = requested < 0 || requested > 100 ? 0 : Math.min(requested, previous);
+        p.edit().putInt(LEVEL, level).remove("spin.limit").remove("spin.volume").apply();
+        return level;
+    }
     static boolean muted(Context context) { return prefs(context).getBoolean(MUTED,false); }
-    static void volume(Context context, int value, boolean mute) {
-        if(enabled(context)) prefs(context).edit().putInt(VOLUME,value).putBoolean(MUTED,mute).apply();
+    static synchronized void volume(Context context, int value, boolean mute) {
+        if(enabled(context)) prefs(context).edit().putInt(LEVEL,value).putBoolean(MUTED,mute).apply();
     }
-    static void setLimit(Context context, int limit) {
-        if(limit!=2 && limit!=100) return;
-        prefs(context).edit().putInt(LIMIT,limit).apply();
-    }
-    static void enable(Context context) {
+    static synchronized void enable(Context context) {
         if(!canSave(context)) return;
-        prefs(context).edit().putBoolean(ENABLED,true).apply();
+        prefs(context).edit().putInt(LEVEL, volume(context)).putBoolean(ENABLED,true).apply();
         connect(context);
     }
     static void connect(Context context) {
@@ -64,9 +71,11 @@ final class SpinSettings {
             status = "Background start blocked. Open PartyDeck and retry.";
         }
     }
-    static void disable(Context context) {
+    static synchronized void disable(Context context) {
         if (!prefs(context).getBoolean(ENABLED,false) && !running) return;
-        prefs(context).edit().remove(ENABLED).remove(LIMIT).remove(VOLUME).remove(MUTED).apply();
+        // Volume and mute belong to this local player, like its ID. Expired
+        // credentials or a new sign-in must not reset a quiet player to full.
+        prefs(context).edit().putInt(LEVEL, volume(context)).remove(ENABLED).apply();
         running = false;
         context.stopService(new Intent(context, SpinService.class));
         status = "Off";

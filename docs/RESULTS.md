@@ -1,6 +1,25 @@
-# PartyDeck 1.9.0 test results
+# PartyDeck 1.9.1 test results
 
-## Automatic layout during playback
+## Sendspin volume and upgrades
+
+Two Android TV devices received the [same signed APK](https://github.com/davidpckl77/PartyDeck-TV/releases/tag/v1.9.1-dev) as in-place updates. Both retained the signed-in board and their individual Sendspin players. Each played music separately and crossed a track boundary. Both were idle at the final check.
+
+| Device | Upgraded from | Active 48 kHz stereo samples | Reported buffer underruns | Listening check |
+| --- | --- | ---: | ---: | --- |
+| Chromecast with Google TV | 1.8.1-dev | 51 | 0 | Music heard through the receiver |
+| onn. Full HD Streaming Device | 1.9.0-dev | 125 | 0 | HDMI signal measured, no sound heard from the second TV |
+
+The Chromecast ran at 100%. The onn. player went from 22% to 100% in steps. At 100% both devices reported 0 dB track gain on both channels. The meters show digital output. They cannot verify speaker volume or the path from the TV to a receiver.
+
+Both boards controlled the same Party player. We tested the second player directly from Music Assistant. The receiver stayed on the Chromecast input. For a listening check, [verify the output and start with the physical volume low](../INSTALL.md#5-verify-before-guests-arrive).
+
+### Emulator checks
+
+New players reported 100% after opt-in. Upgrade tests preserved mute, deliberate 0%, 2% and 100% settings, and the previous effective level on a capped player. A subsequent volume change persisted. A nonzero test signal verified gain changes in the Android mixer with host audio disabled. The navigation tests covered both layouts, the queue and QR with 814 simulated tracks. See the [test instructions](TESTING.md).
+
+## Earlier 1.9.0-dev results
+
+### Automatic layout during playback
 
 The [1.9.0-dev release](https://github.com/davidpckl77/PartyDeck-TV/releases/tag/v1.9.0-dev) was installed over 1.8.1-dev on an Android 14 TV stick at 1080p. The saved TV login still worked. The same device played music over built-in Sendspin and displayed the music board and a compatible score overlay.
 

@@ -14,7 +14,6 @@ final class SpinView {
 
     void attach(Board b,String active) {
         boolean enabled=SpinSettings.enabled(host);
-        boolean limited=SpinSettings.limit(host)==2;
         b.brand("TV audio");
         b.title("Play music on this TV",64,99,1145,75,48);
         b.text(SpinSettings.name(host),67,187,1120,48,28,MINT,true);
@@ -26,9 +25,9 @@ final class SpinView {
                 :"Use Sendspin on a trusted home network. It connects to your Music Assistant host on port 8927 and reconnects after a restart. Open PartyDeck before playing music.",
                 67,357,1120,116,22,WHITE);
         b.text(enabled
-                ?(limited?"TV audio is limited to 2%. The receiver has its own volume control."
-                         :"Music Assistant controls the player level. The receiver has its own volume control.")
-                :"Starts with a 2% limit. Your current party player stays selected.",
+                ?"Use 100% in Music Assistant to control loudness on the TV or receiver."
+                :"Starts "+(SpinSettings.muted(host)?"muted":"at "+SpinSettings.volume(host)+"%")
+                        +". Turn down the TV or receiver before playback.",
                 67,484,1130,44,20,PEACH,false);
         TextView back=b.button("Back",67,565,148,55,host::settings);
         TextView toggle=b.button(enabled?"Turn off player":"Enable player",234,565,222,55,()->{
@@ -36,30 +35,10 @@ final class SpinView {
             else SpinSettings.enable(host);
             host.tvAudio();
         });
-        if(enabled) {
-            TextView level=b.button(limited?"Volume limit":"Limit to 2%",475,565,223,55,()->{
-                if(limited) host.audioLimit();
-                else { SpinSettings.setLimit(host,2); host.tvAudio(); }
-            });
-            row(back,toggle,level);
-        } else if(SpinSettings.canSave(host)) row(back,toggle);
+        if(enabled || SpinSettings.canSave(host)) row(back,toggle);
         else { toggle.setEnabled(false); toggle.setFocusable(false); }
         back.requestFocus();
         resume();
-    }
-
-    void confirmLimit(Board b) {
-        b.brand("TV audio");
-        b.title("Allow full player volume?",65,135,1140,78,49);
-        b.copy("Music Assistant could raise this TV’s audio from 2% to 100%. Turn down the receiver before continuing. This takes effect immediately, including during a song.",
-                68,270,1098,156,25,WHITE);
-        TextView cancel=b.button("Keep 2% limit",67,518,227,56,host::tvAudio);
-        TextView allow=b.button("Allow up to 100%",313,518,253,56,()->{
-            if(SpinSettings.enabled(host)) SpinSettings.setLimit(host,100);
-            host.tvAudio();
-        });
-        row(cancel,allow);
-        cancel.requestFocus();
     }
 
     void room(String active) {
@@ -72,7 +51,7 @@ final class SpinView {
         } else if(!SpinSettings.enabled(host)) {
             setTextIfChanged(state,"Player off");
         } else {
-            String level=SpinSettings.muted(host)?"Muted":Math.min(SpinSettings.volume(host),SpinSettings.limit(host))+"%";
+            String level=SpinSettings.muted(host)?"Muted":SpinSettings.volume(host)+"%";
             setTextIfChanged(state,SpinSettings.status+"  ·  "+level+"  ·  Reconnect after restart");
             state.postDelayed(update,1000);
         }

@@ -37,7 +37,7 @@ import static app.partydeck.Visuals.*;
 public final class MainActivity extends Activity {
     enum Page { LOGIN, SERVERS, WAIT, PARTY, QR, SETTINGS, TV_TOKEN, ERROR, QUEUE, PLAYLISTS, CONFIRM,
         ARCHIVE, MIX, MIX_CONFIRM, PILOT, HISTORY, PILOT_CONFIRM, MEMORY, RECAP, MEMORY_CONFIRM, FRESH,
-        TV_AUDIO, AUDIO_LIMIT, DISPLAY }
+        TV_AUDIO, DISPLAY }
     private boolean rackMode, displayFromSettings;
     private int displayChoice;
     private OverlayWatch overlayWatch;
@@ -746,11 +746,6 @@ public final class MainActivity extends Activity {
         spin.attach(board,data==null?"":data.room);
     }
 
-    void audioLimit() {
-        show(Page.AUDIO_LIMIT);
-        spin.confirmLimit(board);
-    }
-
     private void archiveOptions() {
         show(Page.ARCHIVE);
         Board b=board;
@@ -1296,7 +1291,6 @@ public final class MainActivity extends Activity {
         switch(page) {
             case DISPLAY: if(displayFromSettings) settings(); else home(); break;
             case TV_AUDIO: settings(); break;
-            case AUDIO_LIMIT: tvAudio(); break;
             case SERVERS: manual(); break;
             case SETTINGS: case QR: case QUEUE: case PLAYLISTS: home(); break;
             case TV_TOKEN: if(!signing) settings(); break;

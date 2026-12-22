@@ -20,8 +20,6 @@ final class SpinLink extends WebSocketClient implements SpinProtocol.Output {
     private volatile boolean failed;
     private volatile boolean audioFailure;
     private boolean streaming;
-    private int requested;
-    private boolean muted;
 
     static URI endpoint(String server) throws IOException {
         try {
@@ -131,14 +129,9 @@ final class SpinLink extends WebSocketClient implements SpinProtocol.Output {
         streaming=false;
     }
     @Override public void volume(int percent, boolean mute) {
-        requested=percent;
-        muted=mute;
-        applyLimit();
+        // SpinProtocol invokes this under serial, including on the first hello.
+        if(failed) return;
+        audio.volume(percent,mute);
         SpinSettings.volume(owner,percent,mute);
-    }
-    void applyLimit() {
-        synchronized(serial) {
-            if(!failed) audio.volume(Math.min(SpinSettings.limit(owner),requested),muted);
-        }
     }
 }

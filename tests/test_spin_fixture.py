@@ -23,14 +23,14 @@ class SpinTests(unittest.TestCase):
         header = bytes([128 | size]) if size < 126 else struct.pack(">BH", 254, size)
         self.sock.sendall(b"\x81" + header + key + bytes(v ^ key[i % 4] for i, v in enumerate(data)))
 
-    def receive(self, kind):
+    def receive(self, kind, expected_pcm=bytes(3840)):
         opcode, length = self.reader.read(2)
         self.assertEqual(opcode, 130 if kind == "pcm" else 129)
         if length == 126:
             length, = struct.unpack(">H", self.reader.read(2))
         raw = self.reader.read(length)
         if kind == "pcm":
-            self.assertEqual(raw[9:], bytes(3840))
+            self.assertEqual(raw[9:], expected_pcm)
             flag, ts = struct.unpack(">Bq", raw[:9])
             self.assertEqual(flag, 4)
             return ts
@@ -91,6 +91,23 @@ class SpinTests(unittest.TestCase):
         self.assertEqual((self.server.volume, self.server.muted), (1, True))
         self.assertEqual(self.server.frames_sent, 3)
         self.assertFalse(self.server.errors)
+
+    def test_opt_in_signal_is_stereo_and_reaches_the_wire(self):
+        from spin_signal import tone
+        self.connect()
+        with self.assertRaises(ValueError):
+            self.server.send_audio(.02, block=b"\x01")
+        block = tone()
+        self.assertEqual(len(block), 3840)
+        samples = list(struct.iter_unpack("<hh", block))
+        self.assertTrue(all(left == right for left, right in samples))
+        self.assertEqual(max(samples), (1024, 1024))
+        self.assertEqual(min(samples), (-1024, -1024))
+        self.server.send_audio(.02, block=block)
+        self.receive("group/update")
+        self.receive("stream/start")
+        self.receive("pcm", block)
+        self.server.end_audio()
 
     def test_disconnect_stops_stream_and_resets_clock(self):
         self.connect()

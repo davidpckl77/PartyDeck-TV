@@ -88,12 +88,7 @@ public final class SpinService extends Service {
                 link=new SpinLink(this);
                 link.connect();
                 boolean ready=false;
-                int limit=SpinSettings.limit(this);
                 while(!closed && !link.failed() && SpinSettings.enabled(this)) {
-                    if(limit!=SpinSettings.limit(this)) {
-                        limit=SpinSettings.limit(this);
-                        link.applyLimit();
-                    }
                     if(link.tickReady()) {
                         if(!ready) status("Connected");
                         ready=true;

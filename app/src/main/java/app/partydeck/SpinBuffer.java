@@ -76,7 +76,7 @@ final class SpinBuffer {
     void volume(int percent, boolean muted) {
         synchronized (this) {
             if (closed) return;
-            // Software attenuation only. 2% is about -51 dB, 100% is unity.
+            // Software attenuation only. At 100% the signal passes through unchanged.
             float x = muted || percent < 0 || percent > 100 ? 0 : percent / 100f;
             gain = x * (float)Math.sqrt(x);
             if (!open) return;

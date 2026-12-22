@@ -2,7 +2,8 @@
 
 This models aiosendspin 14.0.0's legacy LAN transport, including the 9-byte
 audio header used on that transport. It accepts one local player at a time.
-The sole audio source is zero-filled PCM. No outbound connections or login.
+Default PCM is silent. The optional mixer test supplies a quiet synthetic
+stereo block. No outbound connections or login.
 """
 
 import base64
@@ -182,20 +183,24 @@ class SpinFixture:
         with self._lock:
             self._player().send("server/command", player={"command": "mute", "mute": muted})
 
-    def send_audio(self, seconds=4):
-        """Schedule silence in 20 ms blocks, with 350 ms of presentation lead."""
+    def send_audio(self, seconds=4, *, block=None):
+        """Schedule repeated 20 ms blocks with 350 ms of presentation lead."""
         if not 0 < seconds <= 600:
             raise ValueError("expected a positive duration up to ten minutes")
         with self._lock:
             peer = self._player()
+            size = (peer.audio_format["sample_rate"] // 50) * 4
+            if block is None:
+                block = bytes(size)
+            elif not isinstance(block, bytes) or len(block) != size:
+                raise ValueError("expected one 20 ms stereo s16le block")
             self.end_audio()
             peer.send("group/update", playback_state="playing")
             peer.send("stream/start", server_transmitted=_us(), player=peer.audio_format)
             self._stream = Event()
-            Thread(target=self._run, args=(peer, self._stream, seconds), daemon=True).start()
+            Thread(target=self._run, args=(peer, self._stream, seconds, block), daemon=True).start()
 
-    def _run(self, peer, stop, seconds):
-        silence = bytes((peer.audio_format["sample_rate"] // 50) * 4)
+    def _run(self, peer, stop, seconds, block):
         start = _us()
         blocks = max(1, round(seconds * 50))
         try:
@@ -206,7 +211,7 @@ class SpinFixture:
                 with self._lock:
                     if self._stream is not stop:
                         return
-                    peer.frame(2, struct.pack(">Bq", 4, due + 350000) + silence)
+                    peer.frame(2, struct.pack(">Bq", 4, due + 350000) + block)
                     self.frames_sent += 1
             if not stop.wait(max(0, start + blocks * 20000 + 350000 - _us()) / 1e6):
                 with self._lock:

@@ -42,6 +42,14 @@ def main():
     parser.add_argument("--java", default="java")
     checks = parser.add_mutually_exclusive_group()
     checks.add_argument("--sendspin-only", action="store_true", help="Exercise the native player on loopback")
+    checks.add_argument("--sendspin-upgrade", type=Path, metavar="APK",
+                        help="Upgrade a muted, capped 1.8.1 or 1.9.0 receiver with a pending high level")
+    checks.add_argument("--sendspin-unlimited-upgrade", type=Path, metavar="APK",
+                        help="Upgrade a previously uncapped 1.8.1 or 1.9.0 receiver")
+    parser.add_argument("--saved-level", type=int, choices=range(101), metavar="0-100",
+                        help="Previous uncapped player volume for --sendspin-unlimited-upgrade (default 100)")
+    checks.add_argument("--sendspin-signal", action="store_true",
+                        help="Check a quiet nonzero test signal with a host-audio-disabled API 35 emulator")
     checks.add_argument("--sendspin-reference", action="store_true", help="Receive silent PCM from aiosendspin 14.0.0 on loopback")
     checks.add_argument("--sendspin-reboot", action="store_true", help="Also restart this disposable emulator and check boot reconnect")
     checks.add_argument("--render-profile", choices=("before", "after"), help="Measure rendering with Android gfxinfo")
@@ -67,7 +75,11 @@ def main():
     checks.add_argument("--upgrade-from", type=Path, metavar="APK",
                         help="Check an in-place upgrade from a locally built, same-signature 1.3 or 1.5–1.8 APK")
     args = parser.parse_args()
-    audio_test = args.sendspin_only or args.sendspin_reboot or args.sendspin_reference
+    if args.saved_level is not None and not args.sendspin_unlimited_upgrade:
+        parser.error("--saved-level requires --sendspin-unlimited-upgrade")
+    audio_upgrade = args.sendspin_upgrade or args.sendspin_unlimited_upgrade
+    audio_test = (args.sendspin_only or args.sendspin_reboot or args.sendspin_reference
+                  or audio_upgrade or args.sendspin_signal)
     if not re.fullmatch(r"emulator-\d+", args.serial):
         raise SystemExit("Supply the serial number of a disposable local emulator.")
 
@@ -583,7 +595,11 @@ def main():
     apk = ROOT / "build" / "PartyDeck.apk"
     if (args.upgrade_from or args.startup_profile) and sdk < 23:
         raise SystemExit("An upgrade or cold launch test requires saved sign-in on Android 6 or newer.")
-    target = args.upgrade_from or args.focus_profile or args.clock_profile or args.startup_profile or args.navigation_profile or apk
+    if args.sendspin_signal and sdk != 35:
+        raise SystemExit("The signal test requires API 35 AudioFlinger diagnostics.")
+    if audio_upgrade and sdk < 23:
+        raise SystemExit("Saved player settings require Android 6 or later.")
+    target = audio_upgrade or args.upgrade_from or args.focus_profile or args.clock_profile or args.startup_profile or args.navigation_profile or apk
     install = adb("install", str(target.resolve(strict=True)))
     if b"Success" not in install:
         raise RuntimeError(install.decode(errors="replace"))
@@ -646,7 +662,11 @@ def main():
             if audio_test:
                 import sendspin_check
                 sendspin_check.verify(server, adb, shell, keys, wait_for, start, capture, sdk,
-                                      args.sendspin_reboot, mapping, args.sendspin_reference)
+                                      args.sendspin_reboot, mapping, args.sendspin_reference,
+                                      upgrade=apk if audio_upgrade else None,
+                                      uncapped_level=((100 if args.saved_level is None else args.saved_level)
+                                                      if args.sendspin_unlimited_upgrade else None),
+                                      signal=args.sendspin_signal)
                 return
             if args.startup_profile:
                 render_profile.startup_profile(server, wait_for, shell, PACKAGE, output)

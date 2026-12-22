@@ -84,7 +84,12 @@ public final class SpinBufferTest {
                 p.volume(i,false);
                 check(f.gain >= 0 && f.gain <= i / 100f);
             }
+            check(f.gain == 1f);
             p.volume(100,true);
+            check(f.gain == 0);
+            p.volume(100,false);
+            check(f.gain == 1f);
+            p.volume(0,false);
             check(f.gain == 0);
             p.volume(101,false);
             check(f.gain == 0);

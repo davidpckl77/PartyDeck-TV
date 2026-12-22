@@ -18,15 +18,20 @@ The profile measures Android frame completion from the first new intended vsync 
 
 ## Sendspin player
 
-The tests use local fixtures with simulated credentials, a reserved guest URL and digital silence. No real Music Assistant account, receiver or Chromecast is needed. The receiver tests require Android 6+ with working Keystore, an emulated audio output and TCP 8927 free on the emulator. Use a current Android TV image or an Android 15 landscape emulator with a hardware keyboard. Sound output on the host may be disabled.
+The tests use local fixtures with simulated credentials and a reserved guest URL. All streams except the explicit signal test use digital silence. No real Music Assistant account, receiver or Chromecast is needed. The receiver tests require Android 6+ with working Keystore, an emulated audio output and TCP 8927 free on the emulator. Use a current Android TV image or an Android 15 landscape emulator with a hardware keyboard. Start the emulator with `-no-audio` to disable host audio.
 
 | Command | What it verifies |
 | --- | --- |
-| `python -B tests/emulator.py emulator-5554 --sendspin-only` | Initial opt-in, volume cap, mute, active AudioTrack across queue and QR navigation, dropped socket, reconnection, stable identity, stream end and sign-out |
+| `python -B tests/emulator.py emulator-5554 --sendspin-only` | 100% initial level, remote volume and mute, audio across queue and QR navigation, dropped socket, retained level, stable identity, stream end and sign-out |
+| `python -B tests/emulator.py emulator-5554 --sendspin-upgrade old.apk` | Upgrade a muted 1.8.1 or 1.9.0 player limited to 2% with a 100% request. Check automatic reconnect, previous effective level and subsequent volume changes. Use a previous APK signed with the same key. |
+| `python -B tests/emulator.py emulator-5554 --sendspin-unlimited-upgrade old.apk` | Repeat the upgrade with 100% already allowed. Verify full level survives. Use `--saved-level 2` or `--saved-level 0` to test a quieter player. |
+| `python -B tests/emulator.py emulator-5554 --sendspin-signal` | On Android 15 with host audio disabled, send a quiet stereo tone. Check full gain, the old 2% level, a 25% signal and recovery to 100% using Android's mixer. |
 | `python -B tests/emulator.py emulator-5554 --sendspin-reboot` | **Reboots that emulator.** Restores the loopback mapping after boot, checks the same player connects without launching the board or issuing Play, then tests a new stream |
 | `python -B tests/emulator.py emulator-5554 --sendspin-reference` | Receives eight seconds of silent PCM from the official server library. Requires the optional packages below |
 
 On the Android TV API 25 emulator the reboot test checks audio before opening the board. On API 35+ it checks background registration, opens the board, then tests audio. The Android 15 test image denied audio focus when a stream arrived before the first launch. A visible player in Music Assistant proves registration only.
+
+Silent tests verify transport. The signal test also checks for actual samples at the mixer. Neither establishes that the intended speakers are audible. Before a hardware test verify the selected player, input, mute and low physical volume. Have someone at the speakers confirm music, pause and resume.
 
 For the reference test, use Python 3.12 in an isolated environment. The server binds only to loopback and does not advertise over mDNS.
 

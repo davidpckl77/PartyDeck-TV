@@ -1,14 +1,14 @@
 {
-  "version": "1.9.0-dev",
-  "versionCode": 16,
-  "tag": "v1.9.0-dev",
+  "version": "1.9.1-dev",
+  "versionCode": 17,
+  "tag": "v1.9.1-dev",
   "packageName": "app.partydeck",
   "activity": "app.partydeck.MainActivity",
   "category": "android.intent.category.LEANBACK_LAUNCHER",
   "minSdk": 21,
   "sendspinMinSdk": 23,
-  "apk": "PartyDeck-1.9.0-dev.apk",
-  "url": "https://github.com/davidpckl77/PartyDeck-TV/releases/download/v1.9.0-dev/PartyDeck-1.9.0-dev.apk",
-  "sha256": "35405688e49b075711e2b2102b32b4e09d253fa8e03a96e69144817e65ac5ce2",
+  "apk": "PartyDeck-1.9.1-dev.apk",
+  "url": "https://github.com/davidpckl77/PartyDeck-TV/releases/download/v1.9.1-dev/PartyDeck-1.9.1-dev.apk",
+  "sha256": "7f97ab83368c4899996499439b6dc666c18ea7bfda211bc7d53143f1e549f08e",
   "signerSha256": "9a778fa2debf591b67d696d75fa025c3b548b3207b303086dd6ac17377f6891c"
 }
